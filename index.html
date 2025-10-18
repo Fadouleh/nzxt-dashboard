@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kraken Dashboard - Minimal White</title>
+<style>
+  :root {
+    --bg: #f6f6f8;
+    --panel: #ffffff;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --accent: #007aff;
+    --glow: 0 0 12px rgba(0, 122, 255, 0.25);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;
+    letter-spacing: 0.1px;
+  }
+
+  .frame {
+    width: 100%; height: 100%;
+    padding: 8px;
+    display: grid;
+    place-items: center;
+  }
+
+  .card {
+    width: 100%; height: 100%;
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 12px;
+  }
+
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; color: var(--muted);
+  }
+
+  .brand { font-weight: 600; }
+  .clock { font-variant-numeric: tabular-nums; }
+
+  .slides { position: relative; flex: 1; overflow: hidden; border-radius: 10px; }
+  .slide {
+    position: absolute; inset: 0;
+    opacity: 0; transform: translateY(10px) scale(0.98);
+    transition: opacity .6s ease, transform .6s ease;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8px 10px;
+  }
+  .slide.active { opacity: 1; transform: translateY(0) scale(1); }
+
+  .title {
+    font-size: 13px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .12em;
+    margin-bottom: 6px;
+  }
+
+  .metric {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+  }
+
+  .big {
+    font-size: 40px; font-weight: 700; color: var(--text);
+  }
+  .unit {
+    font-size: 16px; margin-left: 4px; opacity: .7;
+  }
+
+  .sub {
+    display: grid; gap: 4px; text-align: right; font-size: 12px; color: var(--muted);
+  }
+
+  .bar {
+    width: 150px; height: 6px; background: #e5e5e8;
+    border-radius: 999px; overflow: hidden;
+  }
+  .bar > span {
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), #66b3ff);
+    transition: width .4s ease;
+  }
+
+  .footer {
+    display: flex; justify-content: center; gap: 5px; margin-top: 4px;
+  }
+  .pill {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #d1d1d6; transition: background .3s, transform .3s;
+  }
+  .pill.active {
+    background: var(--accent); transform: scale(1.3);
+    box-shadow: var(--glow);
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="card">
+      <div class="header">
+        <div class="brand">System Stats</div>
+        <div class="clock" id="clock">--:--</div>
+      </div>
+
+      <div class="slides" id="slides">
+        <section class="slide active" data-name="cpu">
+          <div class="title">CPU</div>
+          <div class="metric">
+            <div>
+              <div class="big"><span id="cpuTemp">--</span><span class="unit">°C</span></div>
+              <div class="bar"><span id="cpuBar"></span></div>
+            </div>
+            <div class="sub">
+              <div>Charge <b id="cpuLoad">--</b>%</div>
+              <div>Fréq <b id="cpuFreq">--</b> GHz</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-name="gpu">
+          <div class="title">GPU</div>
+          <div class="metric">
+            <div>
+              <div class="big"><span id="gpuTemp">--</span><span class="unit">°C</span></div>
+              <div class="bar"><span id="gpuBar"></span></div>
+            </div>
+            <div class="sub">
+              <div>Charge <b id="gpuLoad">--</b>%</div>
+              <div>Fréq <b id="gpuFreq">--</b> MHz</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-name="memory">
+          <div class="title">Mémoire & Liquide</div>
+          <div class="metric">
+            <div>
+              <div class="big"><span id="ramUsed">--</span><span class="unit">%</span></div>
+              <div class="bar"><span id="ramBar"></span></div>
+            </div>
+            <div class="sub">
+              <div>Liquide <b id="liqTemp">--</b> °C</div>
+              <div>Pompe <b id="pumpRpm">--</b> RPM</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-name="fans">
+          <div class="title">Ventilation</div>
+          <div class="metric">
+            <div>
+              <div class="big"><span id="caseRpm">--</span><span class="unit">RPM</span></div>
+              <div class="bar"><span id="caseBar"></span></div>
+            </div>
+            <div class="sub">
+              <div>AIO Fan <b id="aioRpm">--</b> RPM</div>
+              <div>CPU Pkg <b id="pkgTemp">--</b> °C</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="footer" id="dots">
+        <span class="pill active"></span>
+        <span class="pill"></span>
+        <span class="pill"></span>
+        <span class="pill"></span>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const clock = document.getElementById('clock');
+  setInterval(()=>{ const d=new Date(); clock.textContent = d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }, 1000);
+
+  const slides=[...document.querySelectorAll('.slide')];
+  const dots=[...document.querySelectorAll('.pill')];
+  let i=0;
+  function show(n){
+    slides[i].classList.remove('active'); dots[i].classList.remove('active');
+    i=(n+slides.length)%slides.length;
+    slides[i].classList.add('active'); dots[i].classList.add('active');
+  }
+  setInterval(()=>show(i+1),4000);
+  dots.forEach((d,j)=>d.addEventListener('click',()=>show(j)));
+
+  const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+  const watch=(id,bar,max=100,percent=true)=>{
+    const el=document.getElementById(id), b=document.getElementById(bar);
+    const obs=new MutationObserver(()=>{
+      const raw=(el.textContent||'').replace(/[^\d.]/g,'');
+      if(!raw)return;
+      let val=parseFloat(raw);
+      let pct=percent?val:(val/max)*100;
+      b.style.width=clamp(pct,0,100)+'%';
+    });
+    obs.observe(el,{childList:true,subtree:true});
+  };
+  watch('cpuLoad','cpuBar',100,true);
+  watch('gpuLoad','gpuBar',100,true);
+  watch('ramUsed','ramBar',100,true);
+  watch('caseRpm','caseBar',2200,false);
+</script>
+</body>
+</html>
+
